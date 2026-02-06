@@ -7,11 +7,15 @@ use App\Models\User;
 
 class CommentPolicy
 {
+    public function update(User $user, Comment $comment): bool
+    {
+        // Owner can modify own comment OR Admin can moderate
+        return $user->id === $comment->user_id || $user->isAdmin();
+    }
+
     public function delete(User $user, Comment $comment): bool
     {
-        // TODO: restrict deletion to:
-        // - the comment author
-        // - OR an admin
-        return true; // Vulnerable on purpose
+        // Owner can delete own comment OR Admin can moderate
+        return $user->id === $comment->user_id || $user->isAdmin();
     }
 }

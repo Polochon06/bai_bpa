@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Idea;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Controller responsible for managing ideas.
@@ -80,6 +81,7 @@ class IdeaController extends Controller
      */
     public function edit(Idea $idea)
     {
+        Gate::authorize('update', $idea);
         return view('ideas.edit', compact('idea'));
     }
 
@@ -88,6 +90,8 @@ class IdeaController extends Controller
      */
     public function update(Request $request, Idea $idea)
     {
+        Gate::authorize('update', $idea);
+
         $idea->update([
             'title'       => $request->input('title'),
             'description' => $request->input('description'),
@@ -107,6 +111,8 @@ class IdeaController extends Controller
      */
     public function destroy(Idea $idea)
     {
+        Gate::authorize('delete', $idea);
+
         $idea->delete();
 
         return redirect()

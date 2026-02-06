@@ -27,5 +27,10 @@ class AppServiceProvider extends ServiceProvider
                 ->symbols()
                 ->uncompromised();
         });
+
+        // Gate asking: Can this user access the logs?
+        \Illuminate\Support\Facades\Gate::define('access-logs', function (\App\Models\User $user) {
+            return $user->isAdmin();
+        });
     }
 }

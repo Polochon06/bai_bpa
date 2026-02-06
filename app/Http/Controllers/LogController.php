@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActionLog;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Minimal admin log view.
@@ -19,6 +20,8 @@ class LogController extends Controller
 
     public function index()
     {
+        Gate::authorize('access-logs');
+
         $logs = ActionLog::with('user')
             ->latest()
             ->limit(200)

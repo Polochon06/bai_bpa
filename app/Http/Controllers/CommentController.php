@@ -6,6 +6,7 @@ use App\Models\Idea;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Controller responsible for comments on ideas.
@@ -45,6 +46,8 @@ class CommentController extends Controller
      */
     public function destroy(Idea $idea, Comment $comment)
     {
+        Gate::authorize('delete', $comment);
+
         $comment->delete();
 
         return redirect()

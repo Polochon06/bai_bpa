@@ -12,13 +12,16 @@ class IdeaPolicy
      */
     public function update(User $user, Idea $idea): bool
     {
-        // TODO
-        return true; // Vulnerable on purpose
+        // Owner can modify own idea OR Admin can moderate
+        return $user->id === $idea->user_id || $user->isAdmin();
     }
 
+    /**
+     * Determine if the given user can delete the idea.
+     */
     public function delete(User $user, Idea $idea): bool
     {
-        // TODO
-        return true;
+        // Owner can delete own idea OR Admin can moderate
+        return $user->id === $idea->user_id || $user->isAdmin();
     }
 }
