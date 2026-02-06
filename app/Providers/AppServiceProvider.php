@@ -19,6 +19,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \Illuminate\Validation\Rules\Password::defaults(function () {
+            // ANSSI & Robustness: 12 chars, mixed case, numbers, symbols, and uncompromised check
+            return \Illuminate\Validation\Rules\Password::min(12)
+                ->mixedCase()
+                ->numbers()
+                ->symbols()
+                ->uncompromised();
+        });
     }
 }

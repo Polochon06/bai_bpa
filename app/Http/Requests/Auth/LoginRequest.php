@@ -44,8 +44,13 @@ class LoginRequest extends FormRequest
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 
+            \Illuminate\Support\Facades\Log::warning('Failed login attempt', [
+                'email' => $this->input('email'),
+                'ip' => $this->ip(),
+            ]);
+
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => 'Identifiants incorrects',
             ]);
         }
 
@@ -64,6 +69,11 @@ class LoginRequest extends FormRequest
         }
 
         event(new Lockout($this));
+
+        \Illuminate\Support\Facades\Log::notice('Lockout triggered', [
+            'email' => $this->input('email'),
+            'ip' => $this->ip(),
+        ]);
 
         $seconds = RateLimiter::availableIn($this->throttleKey());
 
