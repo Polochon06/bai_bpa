@@ -13,7 +13,15 @@ return new class extends Migration
     {
         Schema::create('user_consents', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->nullable()->constrained()->onDelete('cascade');
+            $table->string('consent_type')->default('cookies');
+            $table->enum('consent_status', ['accepted', 'refused']);
+            $table->ipAddress('ip_address')->nullable();
+            $table->text('user_agent')->nullable();
+            $table->timestamp('consent_date');
             $table->timestamps();
+
+            $table->index(['user_id', 'consent_type']);
         });
     }
 
