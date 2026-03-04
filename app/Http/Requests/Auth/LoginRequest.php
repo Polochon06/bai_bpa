@@ -42,11 +42,16 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
-            RateLimiter::hit($this->throttleKey());
+            // Backoff progressif : délai x2 à chaque tentative (min 15 min après 5 échecs)
+            $attempts = RateLimiter::attempts($this->throttleKey()) + 1;
+            $decaySeconds = min(900, 60 * (2 ** ($attempts - 1))); // 1min, 2min, 4min, 8min, 15min max
+            RateLimiter::hit($this->throttleKey(), $decaySeconds);
 
             \Illuminate\Support\Facades\Log::warning('Failed login attempt', [
                 'email' => $this->input('email'),
                 'ip' => $this->ip(),
+                'attempt' => $attempts,
+                'lockout_in_seconds' => $decaySeconds,
             ]);
 
             throw ValidationException::withMessages([
